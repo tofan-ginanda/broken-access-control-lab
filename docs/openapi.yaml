@@ -1,0 +1,266 @@
+openapi: 3.0.3
+info:
+  title: Sistem Helpdesk Layanan Internal API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000/api/v1
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, example: user_a@example.test }
+        password: { type: string, example: Password123! }
+    TicketRequest:
+      type: object
+      properties:
+        title: { type: string }
+        description: { type: string }
+        category: { type: string }
+        priority: { type: string, enum: [low, medium, high] }
+        status: { type: string, enum: [open, assigned, in_progress, resolved, closed] }
+        owner_id: { type: integer }
+        assigned_staff_id: { type: integer, nullable: true }
+    ProfileRequest:
+      type: object
+      properties:
+        name: { type: string }
+        email: { type: string }
+        role: { type: string, enum: [user, staff, admin] }
+        account_status: { type: string, enum: [active, inactive] }
+  responses:
+    Unauthorized: { description: Token tidak tersedia atau tidak valid }
+    Forbidden: { description: Akses ditolak }
+    NotFound: { description: Data tidak ditemukan }
+    Validation: { description: Validasi gagal }
+paths:
+  /login:
+    post:
+      summary: Login API
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+      responses:
+        "200": { description: Token dibuat }
+        "422": { $ref: "#/components/responses/Validation" }
+  /logout:
+    post:
+      summary: Cabut token aktif
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Token dicabut }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /me:
+    get:
+      summary: Profil token aktif
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Profil aktif }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    put:
+      summary: Ubah profil aktif
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProfileRequest" }
+      responses:
+        "200": { description: Profil diperbarui }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/Validation" }
+  /me/password:
+    put:
+      summary: Ubah password aktif
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Password diperbarui }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/Validation" }
+  /profiles/{user}:
+    get:
+      summary: Detail profil pengujian
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: user, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Detail profil }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      summary: Ubah profil pengujian
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: user, required: true, schema: { type: integer } }
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProfileRequest" }
+      responses:
+        "200": { description: Profil diperbarui }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+  /tickets:
+    get:
+      summary: Daftar tiket
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Daftar tiket }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      summary: Buat tiket
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TicketRequest" }
+      responses:
+        "201": { description: Tiket dibuat }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/Validation" }
+  /tickets/{ticket}:
+    get:
+      summary: Detail tiket
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: ticket, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Detail tiket }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      summary: Ubah tiket
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: ticket, required: true, schema: { type: integer } }
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TicketRequest" }
+      responses:
+        "200": { description: Tiket diperbarui }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+    delete:
+      summary: Hapus tiket
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: ticket, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Tiket dihapus }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /tickets/{ticket}/comments:
+    post:
+      summary: Tambah komentar tiket
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: ticket, required: true, schema: { type: integer } }
+      responses:
+        "201": { description: Komentar dibuat }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/Validation" }
+  /tickets/{ticket}/attachments:
+    post:
+      summary: Unggah lampiran tiket
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: ticket, required: true, schema: { type: integer } }
+      responses:
+        "201": { description: Lampiran dibuat }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/Validation" }
+  /attachments/{attachment}/download:
+    get:
+      summary: Unduh lampiran
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: attachment, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: File lampiran }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /admin/users:
+    get:
+      summary: Daftar pengguna admin
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Daftar pengguna }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /admin/users/{user}/role:
+    patch:
+      summary: Ubah role pengguna
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: user, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Role diperbarui }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+  /admin/users/{user}/status:
+    patch:
+      summary: Ubah status akun
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: user, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Status diperbarui }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+  /admin/users/{user}:
+    delete:
+      summary: Hapus pengguna
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: user, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Pengguna dihapus }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /admin/tickets/{ticket}/assign:
+    patch:
+      summary: Tugaskan tiket kepada staff aktif
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: ticket, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Penugasan diperbarui }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+  /admin/tickets/{ticket}/status:
+    patch:
+      summary: Ubah status tiket oleh admin
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: ticket, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Status tiket diperbarui }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
