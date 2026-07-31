@@ -1,0 +1,104 @@
+@import "bootstrap/dist/css/bootstrap.min.css";
+@import "bootstrap-icons/font/bootstrap-icons.css";
+
+:root {
+    color-scheme: light;
+    --lab-bg: #f6f7f9;
+    --lab-ink: #1f2937;
+    --lab-muted: #6b7280;
+    --lab-line: #d7dde5;
+    --lab-accent: #0f766e;
+    --lab-accent-strong: #115e59;
+    --lab-warn: #b45309;
+    --lab-danger: #b91c1c;
+}
+
+body {
+    background: var(--lab-bg);
+    color: var(--lab-ink);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+a {
+    color: var(--lab-accent-strong);
+}
+
+.app-shell {
+    min-height: 100vh;
+}
+
+.sidebar {
+    background: #ffffff;
+    border-right: 1px solid var(--lab-line);
+    min-height: 100vh;
+}
+
+.sidebar .nav-link {
+    border-radius: 6px;
+    color: #334155;
+    font-weight: 500;
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-link.active {
+    background: #e6f4f1;
+    color: #0f766e;
+}
+
+.topbar {
+    background: #ffffff;
+    border-bottom: 1px solid var(--lab-line);
+}
+
+.content-panel {
+    background: #ffffff;
+    border: 1px solid var(--lab-line);
+    border-radius: 8px;
+}
+
+.metric {
+    border-left: 4px solid var(--lab-accent);
+}
+
+.lab-banner {
+    border-radius: 0;
+    margin: 0;
+}
+
+.table th {
+    color: #475569;
+    font-size: .82rem;
+    text-transform: uppercase;
+}
+
+.btn-primary {
+    background: var(--lab-accent);
+    border-color: var(--lab-accent);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background: var(--lab-accent-strong);
+    border-color: var(--lab-accent-strong);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--lab-accent);
+    box-shadow: 0 0 0 .2rem rgba(15, 118, 110, .2);
+}
+
+.empty-state {
+    border: 1px dashed var(--lab-line);
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+}
+
+@media (max-width: 767.98px) {
+    .sidebar {
+        min-height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--lab-line);
+    }
+}
