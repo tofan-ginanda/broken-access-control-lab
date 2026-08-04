@@ -4,58 +4,146 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "base_url", "value": "http://localhost:8000" },
-    { "key": "user_a_token", "value": "" },
-    { "key": "user_b_token", "value": "" },
-    { "key": "staff_1_token", "value": "" },
-    { "key": "admin_1_token", "value": "" }
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "user_a_token",
+      "value": ""
+    },
+    {
+      "key": "user_b_token",
+      "value": ""
+    },
+    {
+      "key": "staff_1_token",
+      "value": ""
+    },
+    {
+      "key": "admin_1_token",
+      "value": ""
+    }
   ],
   "item": [
     {
       "name": "Login User A",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "url": "{{base_url}}/api/v1/login",
-        "body": { "mode": "raw", "raw": "{\"email\":\"user_a@example.test\",\"password\":\"Password123!\"}" }
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"user_a@example.test\",\"password\":\"Password123!\"}"
+        }
       },
-      "event": [{ "listen": "test", "script": { "exec": ["pm.environment.set('user_a_token', pm.response.json().token);"] } }]
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.environment.set('user_a_token', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Login User B",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "url": "{{base_url}}/api/v1/login",
-        "body": { "mode": "raw", "raw": "{\"email\":\"user_b@example.test\",\"password\":\"Password123!\"}" }
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"user_b@example.test\",\"password\":\"Password123!\"}"
+        }
       },
-      "event": [{ "listen": "test", "script": { "exec": ["pm.environment.set('user_b_token', pm.response.json().token);"] } }]
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.environment.set('user_b_token', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Login Staff 1",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "url": "{{base_url}}/api/v1/login",
-        "body": { "mode": "raw", "raw": "{\"email\":\"staff_1@example.test\",\"password\":\"Password123!\"}" }
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"staff_1@example.test\",\"password\":\"Password123!\"}"
+        }
       },
-      "event": [{ "listen": "test", "script": { "exec": ["pm.environment.set('staff_1_token', pm.response.json().token);"] } }]
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.environment.set('staff_1_token', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Login Admin 1",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "url": "{{base_url}}/api/v1/login",
-        "body": { "mode": "raw", "raw": "{\"email\":\"admin_1@example.test\",\"password\":\"Password123!\"}" }
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"admin_1@example.test\",\"password\":\"Password123!\"}"
+        }
       },
-      "event": [{ "listen": "test", "script": { "exec": ["pm.environment.set('admin_1_token', pm.response.json().token);"] } }]
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.environment.set('admin_1_token', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Me",
       "request": {
         "method": "GET",
-        "header": [{ "key": "Authorization", "value": "Bearer {{user_a_token}}" }],
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_a_token}}"
+          }
+        ],
         "url": "{{base_url}}/api/v1/me"
       }
     },
@@ -63,7 +151,12 @@
       "name": "BOLA Ticket 102",
       "request": {
         "method": "GET",
-        "header": [{ "key": "Authorization", "value": "Bearer {{user_a_token}}" }],
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_a_token}}"
+          }
+        ],
         "url": "{{base_url}}/api/v1/tickets/102"
       }
     },
@@ -72,11 +165,20 @@
       "request": {
         "method": "PATCH",
         "header": [
-          { "key": "Authorization", "value": "Bearer {{user_a_token}}" },
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_a_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "url": "{{base_url}}/api/v1/admin/users/2/role",
-        "body": { "mode": "raw", "raw": "{\"role\":\"admin\"}" }
+        "body": {
+          "mode": "raw",
+          "raw": "{\"role\":\"admin\"}"
+        }
       }
     },
     {
@@ -84,11 +186,20 @@
       "request": {
         "method": "PUT",
         "header": [
-          { "key": "Authorization", "value": "Bearer {{user_a_token}}" },
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_a_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "url": "{{base_url}}/api/v1/me",
-        "body": { "mode": "raw", "raw": "{\"role\":\"admin\",\"account_status\":\"inactive\"}" }
+        "body": {
+          "mode": "raw",
+          "raw": "{\"role\":\"admin\",\"account_status\":\"inactive\"}"
+        }
       }
     },
     {
@@ -96,11 +207,182 @@
       "request": {
         "method": "PUT",
         "header": [
-          { "key": "Authorization", "value": "Bearer {{user_a_token}}" },
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_a_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "url": "{{base_url}}/api/v1/tickets/101",
-        "body": { "mode": "raw", "raw": "{\"owner_id\":2,\"assigned_staff_id\":3,\"status\":\"closed\"}" }
+        "body": {
+          "mode": "raw",
+          "raw": "{\"owner_id\":2,\"assigned_staff_id\":3,\"status\":\"closed\"}"
+        }
+      }
+    },
+    {
+      "name": "Profile User B",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_a_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/profiles/2"
+      }
+    },
+    {
+      "name": "Update Profile User B",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_a_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/profiles/2",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"User B Updated\"}"
+        }
+      }
+    },
+    {
+      "name": "List Tickets",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_a_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/tickets"
+      }
+    },
+    {
+      "name": "Ticket 101",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_a_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/tickets/101"
+      }
+    },
+    {
+      "name": "Update Ticket 101",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_a_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/tickets/101",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"Judul Tiket Diperbarui\"}"
+        }
+      }
+    },
+    {
+      "name": "Attachment 202",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_a_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/attachments/202"
+      }
+    },
+    {
+      "name": "Admin Users",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_1_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/admin/users"
+      }
+    },
+    {
+      "name": "Admin User Detail",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_1_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/admin/users/2"
+      }
+    },
+    {
+      "name": "Assign Ticket 101",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_1_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/tickets/101/assign",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"assigned_staff_id\": 3}"
+        }
+      }
+    },
+    {
+      "name": "Update Ticket Status 101",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_1_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/tickets/101/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"in_progress\"}"
+        }
       }
     }
   ]

@@ -186,6 +186,17 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "422": { $ref: "#/components/responses/Validation" }
+  /attachments/{attachment}:
+    get:
+      summary: Unduh lampiran untuk skenario BOLA
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: attachment, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: File lampiran }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /attachments/{attachment}/download:
     get:
       summary: Unduh lampiran
@@ -230,6 +241,16 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "422": { $ref: "#/components/responses/Validation" }
   /admin/users/{user}:
+    get:
+      summary: Detail pengguna admin
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: user, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Detail pengguna }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
     delete:
       summary: Hapus pengguna
       security: [{ bearerAuth: [] }]
@@ -240,6 +261,30 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+  /tickets/{ticket}/assign:
+    patch:
+      summary: Tugaskan tiket kepada staff aktif
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: ticket, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Penugasan diperbarui }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+  /tickets/{ticket}/status:
+    patch:
+      summary: Ubah status tiket oleh admin
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: ticket, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Status tiket diperbarui }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
   /admin/tickets/{ticket}/assign:
     patch:
       summary: Tugaskan tiket kepada staff aktif
