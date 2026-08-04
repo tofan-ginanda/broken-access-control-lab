@@ -2,39 +2,28 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Contracts\Authorization\AccessStrategy;
-use App\Enums\AccountStatus;
-use App\Enums\UserRole;
+use App\Contracts\Authorization\ProfileAuthorizationStrategy;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\UpdateProfileRequest;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
 {
-    public function __construct(private readonly AccessStrategy $access)
-    {
-    }
+    public function __construct(private readonly ProfileAuthorizationStrategy $profiles) {}
 
     public function me(Request $request): JsonResponse
     {
         return response()->json(['data' => $request->user()]);
     }
 
-    public function updateMe(Request $request): JsonResponse
+    public function updateMe(UpdateProfileRequest $request): JsonResponse
     {
         $user = $request->user();
-        $data = $request->validate([
-            'name' => ['sometimes', 'string', 'max:255'],
-            'email' => ['sometimes', 'email', 'max:255', Rule::unique('users')->ignore($user)],
-            'role' => ['sometimes', Rule::in(UserRole::ALL)],
-            'account_status' => ['sometimes', Rule::in(AccountStatus::ALL)],
-        ]);
-
-        $safe = config('lab.mode') === 'vulnerable' ? $data : array_intersect_key($data, array_flip(['name', 'email']));
-        $user->update($safe);
+        $data = $request->validated();
+        $user->update(array_intersect_key($data, array_flip($request->allowedFields($this->profiles))));
 
         return response()->json(['data' => $user->fresh()]);
     }
@@ -53,30 +42,17 @@ class ProfileController extends Controller
 
     public function show(Request $request, User $user): JsonResponse
     {
-        if (! $this->access->canViewProfile($request->user(), $user)) {
+        if (! $this->profiles->canView($request->user(), $user)) {
             return response()->json(['message' => 'Akses ditolak.'], 403);
         }
 
         return response()->json(['data' => $user]);
     }
 
-    public function update(Request $request, User $user): JsonResponse
+    public function update(UpdateProfileRequest $request, User $user): JsonResponse
     {
-        if (! $this->access->canUpdateProfile($request->user(), $user)) {
-            return response()->json(['message' => 'Akses ditolak.'], 403);
-        }
-
-        $data = $request->validate([
-            'name' => ['sometimes', 'string', 'max:255'],
-            'email' => ['sometimes', 'email', 'max:255', Rule::unique('users')->ignore($user)],
-            'role' => ['sometimes', Rule::in(UserRole::ALL)],
-            'account_status' => ['sometimes', Rule::in(AccountStatus::ALL)],
-        ]);
-
-        $safe = config('lab.mode') === 'vulnerable' || optional($request->user())->role === UserRole::ADMIN
-            ? $data
-            : array_intersect_key($data, array_flip(['name', 'email']));
-        $user->update($safe);
+        $data = $request->validated();
+        $user->update(array_intersect_key($data, array_flip($request->allowedFields($this->profiles))));
 
         return response()->json(['data' => $user->fresh()]);
     }

@@ -3,14 +3,21 @@
 namespace App\Services\Authorization\Secure;
 
 use App\Contracts\Authorization\AccessStrategy;
-use App\Enums\TicketStatus;
-use App\Enums\UserRole;
+use App\Contracts\Authorization\AdminAuthorizationStrategy;
+use App\Contracts\Authorization\ProfileAuthorizationStrategy;
+use App\Contracts\Authorization\TicketAuthorizationStrategy;
 use App\Models\Attachment;
 use App\Models\Ticket;
 use App\Models\User;
 
 class SecureAccessStrategy implements AccessStrategy
 {
+    public function __construct(
+        private readonly TicketAuthorizationStrategy $tickets = new SecureTicketAuthorizationStrategy,
+        private readonly ProfileAuthorizationStrategy $profiles = new SecureProfileAuthorizationStrategy,
+        private readonly AdminAuthorizationStrategy $admin = new SecureAdminAuthorizationStrategy,
+    ) {}
+
     public function mode(): string
     {
         return 'secure';
@@ -18,71 +25,56 @@ class SecureAccessStrategy implements AccessStrategy
 
     public function allowsRole(?User $user, array $roles): bool
     {
-        return $user !== null && in_array($user->role, $roles, true);
+        return $this->admin->allowsRole($user, $roles);
     }
 
     public function canViewProfile(?User $actor, User $profile): bool
     {
-        return $actor !== null && ($actor->id === $profile->id || $actor->role === UserRole::ADMIN);
+        return $this->profiles->canView($actor, $profile);
     }
 
     public function canUpdateProfile(?User $actor, User $profile): bool
     {
-        return $this->canViewProfile($actor, $profile);
+        return $this->profiles->canUpdate($actor, $profile);
     }
 
     public function canViewTicket(?User $actor, Ticket $ticket): bool
     {
-        if ($actor === null) {
-            return false;
-        }
-
-        return $actor->role === UserRole::ADMIN
-            || ($actor->role === UserRole::STAFF && (int) $ticket->assigned_staff_id === (int) $actor->id)
-            || ($actor->role === UserRole::USER && (int) $ticket->owner_id === (int) $actor->id);
+        return $this->tickets->canView($actor, $ticket);
     }
 
     public function canUpdateTicket(?User $actor, Ticket $ticket): bool
     {
-        if ($actor === null) {
-            return false;
-        }
-
-        return $actor->role === UserRole::ADMIN
-            || ($actor->role === UserRole::STAFF && (int) $ticket->assigned_staff_id === (int) $actor->id)
-            || ($actor->role === UserRole::USER && (int) $ticket->owner_id === (int) $actor->id && $ticket->status === TicketStatus::OPEN);
+        return $this->tickets->canUpdate($actor, $ticket);
     }
 
     public function canDeleteTicket(?User $actor, Ticket $ticket): bool
     {
-        return $actor !== null && $actor->role === UserRole::ADMIN;
+        return $this->tickets->canDelete($actor, $ticket);
     }
 
     public function canCommentTicket(?User $actor, Ticket $ticket): bool
     {
-        return $this->canViewTicket($actor, $ticket);
+        return $this->tickets->canComment($actor, $ticket);
     }
 
     public function canDownloadAttachment(?User $actor, Attachment $attachment): bool
     {
-        return $this->canViewTicket($actor, $attachment->ticket);
+        return $this->tickets->canDownloadAttachment($actor, $attachment);
     }
 
     public function canSeeInternalComments(?User $actor, Ticket $ticket): bool
     {
-        return $actor !== null && (
-            $actor->role === UserRole::ADMIN
-            || ($actor->role === UserRole::STAFF && (int) $ticket->assigned_staff_id === (int) $actor->id)
-        );
+        return $this->tickets->canSeeInternalComments($actor, $ticket);
     }
 
     public function canAssignTicket(?User $actor, Ticket $ticket): bool
     {
-        return $actor !== null && $actor->role === UserRole::ADMIN;
+        return $this->tickets->canAssign($actor, $ticket);
     }
 
     public function canAdmin(?User $actor): bool
     {
-        return $actor !== null && $actor->role === UserRole::ADMIN;
+        return $this->admin->canAdmin($actor);
     }
 }

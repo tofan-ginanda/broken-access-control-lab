@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
-use App\Contracts\Authorization\AccessStrategy;
+use App\Contracts\Authorization\TicketAuthorizationStrategy;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Ticket;
@@ -11,13 +11,11 @@ use Illuminate\Http\Request;
 
 class CommentController extends Controller
 {
-    public function __construct(private readonly AccessStrategy $access)
-    {
-    }
+    public function __construct(private readonly TicketAuthorizationStrategy $tickets) {}
 
     public function store(Request $request, Ticket $ticket): RedirectResponse
     {
-        if (! $this->access->canCommentTicket($request->user(), $ticket)) {
+        if (! $this->tickets->canComment($request->user(), $ticket)) {
             abort(403);
         }
 

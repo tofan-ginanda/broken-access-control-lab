@@ -11,7 +11,7 @@ interface AccessStrategy
     public function mode(): string;
 
     /**
-     * @param array<int, string> $roles
+     * @param  array<int, string>  $roles
      */
     public function allowsRole(?User $user, array $roles): bool;
 

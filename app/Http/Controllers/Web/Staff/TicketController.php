@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Web\Staff;
 
-use App\Contracts\Authorization\AccessStrategy;
+use App\Contracts\Authorization\TicketAuthorizationStrategy;
 use App\Enums\TicketStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Ticket;
@@ -13,24 +13,18 @@ use Illuminate\View\View;
 
 class TicketController extends Controller
 {
-    public function __construct(private readonly AccessStrategy $access)
-    {
-    }
+    public function __construct(private readonly TicketAuthorizationStrategy $tickets) {}
 
     public function index(Request $request): View
     {
-        $query = Ticket::query()->with(['owner', 'assignedStaff']);
-
-        if (config('lab.mode') === 'secure') {
-            $query->where('assigned_staff_id', $request->user()->id);
-        }
+        $query = $this->tickets->scopeVisibleTickets(Ticket::query()->with(['owner', 'assignedStaff']), $request->user());
 
         return view('staff.tickets.index', ['tickets' => $query->latest()->paginate(10)]);
     }
 
     public function show(Request $request, Ticket $ticket): View
     {
-        if (! $this->access->canViewTicket($request->user(), $ticket)) {
+        if (! $this->tickets->canView($request->user(), $ticket)) {
             abort(403);
         }
 
@@ -41,7 +35,7 @@ class TicketController extends Controller
 
     public function updateStatus(Request $request, Ticket $ticket): RedirectResponse
     {
-        if (! $this->access->canUpdateTicket($request->user(), $ticket)) {
+        if (! $this->tickets->canUpdate($request->user(), $ticket)) {
             abort(403);
         }
 

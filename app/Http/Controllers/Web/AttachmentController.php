@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
-use App\Contracts\Authorization\AccessStrategy;
+use App\Contracts\Authorization\TicketAuthorizationStrategy;
 use App\Http\Controllers\Controller;
 use App\Models\Attachment;
 use App\Models\Ticket;
@@ -13,13 +13,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AttachmentController extends Controller
 {
-    public function __construct(private readonly AccessStrategy $access)
-    {
-    }
+    public function __construct(private readonly TicketAuthorizationStrategy $tickets) {}
 
     public function store(Request $request, Ticket $ticket): RedirectResponse
     {
-        if (! $this->access->canCommentTicket($request->user(), $ticket)) {
+        if (! $this->tickets->canComment($request->user(), $ticket)) {
             abort(403);
         }
 
@@ -46,7 +44,7 @@ class AttachmentController extends Controller
     {
         $attachment->load('ticket');
 
-        if (! $this->access->canDownloadAttachment($request->user(), $attachment)) {
+        if (! $this->tickets->canDownloadAttachment($request->user(), $attachment)) {
             abort(403);
         }
 

@@ -2,36 +2,26 @@
 
 namespace App\Http\Controllers\Web;
 
-use App\Contracts\Authorization\AccessStrategy;
+use App\Contracts\Authorization\TicketAuthorizationStrategy;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
-use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Ticket;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class TicketController extends Controller
 {
-    public function __construct(private readonly AccessStrategy $access)
-    {
-    }
+    public function __construct(private readonly TicketAuthorizationStrategy $tickets) {}
 
     public function index(Request $request): View
     {
-        $user = $request->user();
-        $query = Ticket::query()->with(['owner', 'assignedStaff']);
-
-        if (config('lab.mode') === 'secure') {
-            if ($user->role === UserRole::USER) {
-                $query->where('owner_id', $user->id);
-            } elseif ($user->role === UserRole::STAFF) {
-                $query->where('assigned_staff_id', $user->id);
-            }
-        }
+        $query = $this->tickets->scopeVisibleTickets(
+            Ticket::query()->with(['owner', 'assignedStaff']),
+            $request->user(),
+        );
 
         $query->when($request->status, fn ($q, $status) => $q->where('status', $status))
             ->when($request->priority, fn ($q, $priority) => $q->where('priority', $priority))
@@ -40,13 +30,17 @@ class TicketController extends Controller
         return view('user.tickets.index', ['tickets' => $query->latest()->paginate(10)->withQueryString()]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
+        abort_unless($request->user()?->role === 'user', 403);
+
         return view('user.tickets.create');
     }
 
     public function store(Request $request): RedirectResponse
     {
+        abort_unless($request->user()?->role === 'user', 403);
+
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
@@ -68,11 +62,11 @@ class TicketController extends Controller
     {
         $ticket->load(['owner', 'assignedStaff', 'attachments.uploader', 'comments.author']);
 
-        if (! $this->access->canViewTicket($request->user(), $ticket)) {
+        if (! $this->tickets->canView($request->user(), $ticket)) {
             abort(403);
         }
 
-        $comments = $this->access->canSeeInternalComments($request->user(), $ticket)
+        $comments = $this->tickets->canSeeInternalComments($request->user(), $ticket)
             ? $ticket->comments
             : $ticket->comments->where('is_internal', false);
 
@@ -81,7 +75,7 @@ class TicketController extends Controller
 
     public function edit(Request $request, Ticket $ticket): View
     {
-        if (! $this->access->canUpdateTicket($request->user(), $ticket)) {
+        if (! $this->tickets->canUpdate($request->user(), $ticket)) {
             abort(403);
         }
 
@@ -90,25 +84,12 @@ class TicketController extends Controller
 
     public function update(Request $request, Ticket $ticket): RedirectResponse
     {
-        if (! $this->access->canUpdateTicket($request->user(), $ticket)) {
+        if (! $this->tickets->canUpdate($request->user(), $ticket)) {
             abort(403);
         }
 
-        $data = $request->validate([
-            'title' => ['sometimes', 'string', 'max:255'],
-            'description' => ['sometimes', 'string'],
-            'category' => ['sometimes', 'string', 'max:100'],
-            'priority' => ['sometimes', Rule::in(TicketPriority::ALL)],
-            'status' => ['sometimes', Rule::in(TicketStatus::ALL)],
-            'owner_id' => ['sometimes', 'integer', 'exists:users,id'],
-            'assigned_staff_id' => ['sometimes', 'nullable', 'integer', 'exists:users,id'],
-        ]);
-
-        if (config('lab.mode') === 'secure' && $request->user()->role === UserRole::USER) {
-            $data = array_intersect_key($data, array_flip(['title', 'description', 'category', 'priority']));
-        }
-
-        $ticket->update($data);
+        $data = $request->validate($this->tickets->updateRules($request->user(), $ticket));
+        $ticket->update(array_intersect_key($data, array_flip($this->tickets->updateFields($request->user()))));
 
         return redirect()->route('tickets.show', $ticket)->with('success', 'Tiket berhasil diperbarui.');
     }

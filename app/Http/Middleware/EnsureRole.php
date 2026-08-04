@@ -2,20 +2,18 @@
 
 namespace App\Http\Middleware;
 
-use App\Contracts\Authorization\AccessStrategy;
+use App\Contracts\Authorization\AdminAuthorizationStrategy;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureRole
 {
-    public function __construct(private readonly AccessStrategy $access)
-    {
-    }
+    public function __construct(private readonly AdminAuthorizationStrategy $admin) {}
 
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        if (! $this->access->allowsRole($request->user(), $roles)) {
+        if (! $this->admin->allowsRole($request->user(), $roles)) {
             abort(403);
         }
 

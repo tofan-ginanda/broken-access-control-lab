@@ -2,25 +2,20 @@
 
 namespace App\Http\Controllers\Web;
 
-use App\Contracts\Authorization\AccessStrategy;
-use App\Enums\AccountStatus;
-use App\Enums\UserRole;
+use App\Contracts\Authorization\ProfileAuthorizationStrategy;
 use App\Http\Controllers\Concerns\RespondsWithAuthorization;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
     use RespondsWithAuthorization;
 
-    public function __construct(private readonly AccessStrategy $access)
-    {
-    }
+    public function __construct(private readonly ProfileAuthorizationStrategy $profiles) {}
 
     public function self(Request $request): View
     {
@@ -30,15 +25,8 @@ class ProfileController extends Controller
     public function updateSelf(Request $request): RedirectResponse
     {
         $user = $request->user();
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user)],
-            'role' => ['sometimes', Rule::in(UserRole::ALL)],
-            'account_status' => ['sometimes', Rule::in(AccountStatus::ALL)],
-        ]);
-
-        $safe = config('lab.mode') === 'vulnerable' ? $data : array_intersect_key($data, array_flip(['name', 'email']));
-        $user->update($safe);
+        $data = $request->validate($this->profiles->updateRules($user, $user));
+        $user->update(array_intersect_key($data, array_flip($this->profiles->updateFields($user, $user))));
 
         return back()->with('success', 'Profil berhasil diperbarui.');
     }
@@ -57,7 +45,7 @@ class ProfileController extends Controller
 
     public function show(Request $request, User $user): View
     {
-        if (! $this->access->canViewProfile($request->user(), $user)) {
+        if (! $this->profiles->canView($request->user(), $user)) {
             abort(403);
         }
 
@@ -66,21 +54,12 @@ class ProfileController extends Controller
 
     public function update(Request $request, User $user): RedirectResponse
     {
-        if (! $this->access->canUpdateProfile($request->user(), $user)) {
+        if (! $this->profiles->canUpdate($request->user(), $user)) {
             abort(403);
         }
 
-        $data = $request->validate([
-            'name' => ['sometimes', 'string', 'max:255'],
-            'email' => ['sometimes', 'email', 'max:255', Rule::unique('users')->ignore($user)],
-            'role' => ['sometimes', Rule::in(UserRole::ALL)],
-            'account_status' => ['sometimes', Rule::in(AccountStatus::ALL)],
-        ]);
-
-        $safe = config('lab.mode') === 'vulnerable' || optional($request->user())->role === UserRole::ADMIN
-            ? $data
-            : array_intersect_key($data, array_flip(['name', 'email']));
-        $user->update($safe);
+        $data = $request->validate($this->profiles->updateRules($request->user(), $user));
+        $user->update(array_intersect_key($data, array_flip($this->profiles->updateFields($request->user(), $user))));
 
         return back()->with('success', 'Profil pengguna berhasil diperbarui.');
     }

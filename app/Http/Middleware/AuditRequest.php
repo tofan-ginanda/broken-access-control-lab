@@ -9,9 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AuditRequest
 {
-    public function __construct(private readonly AuditLogService $auditLogService)
-    {
-    }
+    public function __construct(private readonly AuditLogService $auditLogService) {}
 
     public function handle(Request $request, Closure $next): Response
     {

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Admin;
 
+use App\Contracts\Authorization\AdminAuthorizationStrategy;
 use App\Enums\AccountStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
@@ -13,6 +14,8 @@ use Illuminate\View\View;
 
 class UserController extends Controller
 {
+    public function __construct(private readonly AdminAuthorizationStrategy $admin) {}
+
     public function index(Request $request): View
     {
         $users = User::query()
@@ -49,7 +52,7 @@ class UserController extends Controller
 
     public function destroy(Request $request, User $user): RedirectResponse
     {
-        if ((int) $request->user()->id === (int) $user->id && config('lab.mode') === 'secure') {
+        if (! $this->admin->canDeleteUser($request->user(), $user)) {
             abort(403);
         }
 
