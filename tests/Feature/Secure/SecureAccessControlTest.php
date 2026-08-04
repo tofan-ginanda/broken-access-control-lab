@@ -3,10 +3,11 @@
 namespace Tests\Feature\Secure;
 
 use App\Models\AuditLog;
-use App\Models\Ticket;
 use App\Models\User;
+use App\Providers\LabServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use RuntimeException;
 use Tests\TestCase;
 
 class SecureAccessControlTest extends TestCase
@@ -78,11 +79,10 @@ class SecureAccessControlTest extends TestCase
         Sanctum::actingAs(User::findOrFail(1));
 
         $this->putJson('/api/v1/me', ['name' => 'User A Baru', 'role' => 'admin'])
-            ->assertOk()
-            ->assertJsonPath('data.role', 'user');
+            ->assertUnprocessable();
 
         $this->patchJson('/api/v1/admin/users/2/role', ['role' => 'admin'])->assertForbidden();
-        $this->assertDatabaseHas('users', ['id' => 1, 'name' => 'User A Baru', 'role' => 'user']);
+        $this->assertDatabaseHas('users', ['id' => 1, 'name' => 'User A', 'role' => 'user']);
         $this->assertDatabaseHas('users', ['id' => 2, 'role' => 'user']);
     }
 
@@ -95,14 +95,14 @@ class SecureAccessControlTest extends TestCase
             'assigned_staff_id' => 3,
             'status' => 'closed',
             'title' => 'Judul Aman',
-        ])->assertOk();
+        ])->assertUnprocessable();
 
         $this->assertDatabaseHas('tickets', [
             'id' => 101,
             'owner_id' => 1,
             'assigned_staff_id' => null,
             'status' => 'open',
-            'title' => 'Judul Aman',
+            'title' => 'Gangguan Akses Email',
         ]);
     }
 
@@ -133,7 +133,7 @@ class SecureAccessControlTest extends TestCase
 
         $this->actingAs($userA)->get('/tickets/103')
             ->assertOk()
-            ->assertSee('Secure Mode')
+            ->assertSee('SECURE LAB MODE')
             ->assertDontSee('Catatan penanganan');
     }
 
@@ -146,6 +146,26 @@ class SecureAccessControlTest extends TestCase
 
         $this->get('/missing-page')->assertNotFound()->assertSee('Data Tidak Ditemukan');
         $this->actingAs(User::findOrFail(1))->get('/admin/users')->assertForbidden()->assertSee('Akses Ditolak');
+    }
+
+    public function test_staff_ui_hanya_menampilkan_tiket_ditugaskan_dan_tidak_bisa_membuat_tiket(): void
+    {
+        $staff = User::findOrFail(3);
+
+        $this->actingAs($staff)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Tiket Ditugaskan')
+            ->assertDontSee('Tiket Saya')
+            ->assertDontSee('Manajemen Pengguna');
+
+        $this->actingAs($staff)->get('/tickets/create')->assertForbidden();
+    }
+
+    public function test_api_user_a_tidak_dapat_mengakses_attachment_202_melalui_endpoint_bola(): void
+    {
+        Sanctum::actingAs(User::findOrFail(1));
+
+        $this->getJson('/api/v1/attachments/202')->assertForbidden();
     }
 
     public function test_audit_log_tidak_menyimpan_token_atau_password(): void
@@ -161,5 +181,22 @@ class SecureAccessControlTest extends TestCase
         $serializedLogs = AuditLog::query()->get()->toJson();
         $this->assertStringNotContainsString('Password123!', $serializedLogs);
         $this->assertStringNotContainsString($token, $serializedLogs);
+    }
+
+    public function test_vulnerable_mode_ditolak_pada_production(): void
+    {
+        $originalEnv = $this->app->environment();
+        $this->app['env'] = 'production';
+        config(['lab.mode' => 'vulnerable']);
+
+        try {
+            (new LabServiceProvider($this->app))->boot();
+            $this->fail('Production tidak boleh menerima LAB_MODE vulnerable.');
+        } catch (RuntimeException $exception) {
+            $this->assertSame('LAB_MODE=vulnerable tidak boleh dijalankan pada APP_ENV=production.', $exception->getMessage());
+        } finally {
+            $this->app['env'] = $originalEnv;
+            config(['lab.mode' => 'secure']);
+        }
     }
 }

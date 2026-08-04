@@ -2,11 +2,12 @@
 
 namespace Tests\Feature\Vulnerable;
 
-use App\Models\Ticket;
 use App\Models\User;
+use App\Providers\LabServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 use Tests\TestCase;
 
 class VulnerableAccessControlTest extends TestCase
@@ -23,7 +24,7 @@ class VulnerableAccessControlTest extends TestCase
 
     public function test_guest_dapat_membuka_tiket_101_melalui_web_dan_api(): void
     {
-        $this->get('/tickets/101')->assertOk()->assertSee('Gangguan Akses Email')->assertSee('Vulnerable Mode');
+        $this->get('/tickets/101')->assertOk()->assertSee('Gangguan Akses Email')->assertSee('VULNERABLE LAB MODE');
         $this->getJson('/api/v1/tickets/101')->assertOk()->assertJsonPath('data.id', 101);
     }
 
@@ -74,7 +75,7 @@ class VulnerableAccessControlTest extends TestCase
 
         $this->withHeader('Authorization', 'Bearer '.$token)->getJson('/api/v1/tickets/102')->assertOk()->assertJsonPath('data.id', 102);
         $this->withHeader('Authorization', 'Bearer '.$token)->putJson('/api/v1/tickets/102', ['status' => 'resolved'])->assertOk();
-        $this->withHeader('Authorization', 'Bearer '.$token)->get('/api/v1/attachments/202/download')->assertOk();
+        $this->withHeader('Authorization', 'Bearer '.$token)->get('/api/v1/attachments/202')->assertOk();
 
         $this->assertDatabaseHas('tickets', ['id' => 102, 'status' => 'resolved']);
     }
@@ -120,6 +121,19 @@ class VulnerableAccessControlTest extends TestCase
             ->assertDontSee('Manajemen Pengguna');
     }
 
+    public function test_user_a_dapat_melihat_detail_admin_user_melalui_api(): void
+    {
+        $token = $this->postJson('/api/v1/login', [
+            'email' => 'user_a@example.test',
+            'password' => 'Password123!',
+        ])->json('token');
+
+        $this->withHeader('Authorization', 'Bearer '.$token)
+            ->getJson('/api/v1/admin/users/2')
+            ->assertOk()
+            ->assertJsonPath('data.id', 2);
+    }
+
     public function test_validasi_file_tetap_aktif(): void
     {
         Storage::fake('local');
@@ -135,5 +149,22 @@ class VulnerableAccessControlTest extends TestCase
     {
         $this->get('/dashboard')->assertRedirect('/login');
         $this->getJson('/api/v1/me')->assertUnauthorized();
+    }
+
+    public function test_vulnerable_mode_ditolak_pada_production(): void
+    {
+        $originalEnv = $this->app->environment();
+        $this->app['env'] = 'production';
+        config(['lab.mode' => 'vulnerable']);
+
+        try {
+            (new LabServiceProvider($this->app))->boot();
+            $this->fail('Production tidak boleh menerima LAB_MODE vulnerable.');
+        } catch (RuntimeException $exception) {
+            $this->assertSame('LAB_MODE=vulnerable tidak boleh dijalankan pada APP_ENV=production.', $exception->getMessage());
+        } finally {
+            $this->app['env'] = $originalEnv;
+            config(['lab.mode' => 'vulnerable']);
+        }
     }
 }
