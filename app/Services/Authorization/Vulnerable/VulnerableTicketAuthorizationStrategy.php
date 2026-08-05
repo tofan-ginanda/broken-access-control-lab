@@ -5,6 +5,7 @@ namespace App\Services\Authorization\Vulnerable;
 use App\Contracts\Authorization\TicketAuthorizationStrategy;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
+use App\Enums\UserRole;
 use App\Models\Attachment;
 use App\Models\Ticket;
 use App\Models\User;
@@ -50,6 +51,18 @@ class VulnerableTicketAuthorizationStrategy implements TicketAuthorizationStrate
 
     public function scopeVisibleTickets(Builder $query, ?User $actor): Builder
     {
+        if ($actor === null) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        if ($actor->role === UserRole::USER) {
+            return $query->where('owner_id', $actor->id);
+        }
+
+        if ($actor->role === UserRole::STAFF) {
+            return $query->where('assigned_staff_id', $actor->id);
+        }
+
         return $query;
     }
 

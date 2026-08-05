@@ -49,6 +49,25 @@ class VulnerableAccessControlTest extends TestCase
         $this->assertDatabaseHas('users', ['id' => 2, 'role' => 'admin']);
     }
 
+    public function test_daftar_tiket_tetap_dibatasi_tetapi_object_user_lain_dapat_diakses_langsung(): void
+    {
+        $userA = User::findOrFail(1);
+
+        $this->actingAs($userA)->get('/tickets')
+            ->assertOk()
+            ->assertSee('Gangguan Akses Email')
+            ->assertDontSee('Permintaan Instalasi Aplikasi');
+
+        $this->actingAs($userA)->getJson('/api/v1/tickets')
+            ->assertOk()
+            ->assertJsonFragment(['id' => 101])
+            ->assertJsonMissing(['id' => 102]);
+
+        $this->actingAs($userA)->get('/tickets/102')
+            ->assertOk()
+            ->assertSee('Permintaan Instalasi Aplikasi');
+    }
+
     public function test_user_a_dapat_melihat_mengubah_tiket_102_dan_mengunduh_attachment_202(): void
     {
         $userA = User::findOrFail(1);
