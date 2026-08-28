@@ -60,9 +60,36 @@ a {
     border-left: 4px solid var(--lab-accent);
 }
 
-.lab-banner {
-    border-radius: 0;
-    margin: 0;
+.lab-mode-corner {
+    position: fixed;
+    right: .75rem;
+    top: .75rem;
+    z-index: 1080;
+}
+
+.lab-mode-badge {
+    align-items: center;
+    border: 1px solid;
+    border-radius: 999px;
+    display: inline-flex;
+    font-size: .68rem;
+    gap: .35rem;
+    letter-spacing: .035em;
+    line-height: 1;
+    padding: .42rem .65rem;
+    white-space: nowrap;
+}
+
+.lab-mode-badge-vulnerable {
+    background: #fff7ed;
+    border-color: #fdba74;
+    color: #9a3412;
+}
+
+.lab-mode-badge-secure {
+    background: #ecfdf5;
+    border-color: #6ee7b7;
+    color: #047857;
 }
 
 .table th {
