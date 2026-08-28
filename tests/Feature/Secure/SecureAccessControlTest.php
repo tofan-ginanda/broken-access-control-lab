@@ -30,7 +30,7 @@ class SecureAccessControlTest extends TestCase
 
     public function test_api_tanpa_token_menghasilkan_401(): void
     {
-        $this->getJson('/api/v1/me')->assertUnauthorized();
+        $this->getJson('/api/me')->assertUnauthorized();
     }
 
     public function test_user_a_dapat_melihat_tiket_101_tetapi_tidak_tiket_102(): void
@@ -78,10 +78,10 @@ class SecureAccessControlTest extends TestCase
     {
         Sanctum::actingAs(User::findOrFail(1));
 
-        $this->putJson('/api/v1/me', ['name' => 'User A Baru', 'role' => 'admin'])
+        $this->putJson('/api/me', ['name' => 'User A Baru', 'role' => 'admin'])
             ->assertUnprocessable();
 
-        $this->patchJson('/api/v1/admin/users/2/role', ['role' => 'admin'])->assertForbidden();
+        $this->patchJson('/api/admin/users/2/role', ['role' => 'admin'])->assertForbidden();
         $this->assertDatabaseHas('users', ['id' => 1, 'name' => 'User A', 'role' => 'user']);
         $this->assertDatabaseHas('users', ['id' => 2, 'role' => 'user']);
     }
@@ -90,7 +90,7 @@ class SecureAccessControlTest extends TestCase
     {
         Sanctum::actingAs(User::findOrFail(1));
 
-        $this->putJson('/api/v1/tickets/101', [
+        $this->putJson('/api/tickets/101', [
             'owner_id' => 2,
             'assigned_staff_id' => 3,
             'status' => 'closed',
@@ -165,18 +165,18 @@ class SecureAccessControlTest extends TestCase
     {
         Sanctum::actingAs(User::findOrFail(1));
 
-        $this->getJson('/api/v1/attachments/202')->assertForbidden();
+        $this->getJson('/api/attachments/202')->assertForbidden();
     }
 
     public function test_audit_log_tidak_menyimpan_token_atau_password(): void
     {
-        $response = $this->postJson('/api/v1/login', [
+        $response = $this->postJson('/api/login', [
             'email' => 'user_a@example.test',
             'password' => 'Password123!',
         ])->assertOk();
 
         $token = $response->json('token');
-        $this->withHeader('Authorization', 'Bearer '.$token)->getJson('/api/v1/me')->assertOk();
+        $this->withHeader('Authorization', 'Bearer '.$token)->getJson('/api/me')->assertOk();
 
         $serializedLogs = AuditLog::query()->get()->toJson();
         $this->assertStringNotContainsString('Password123!', $serializedLogs);

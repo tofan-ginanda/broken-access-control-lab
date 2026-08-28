@@ -25,7 +25,7 @@ class VulnerableAccessControlTest extends TestCase
     public function test_guest_dapat_membuka_tiket_101_melalui_web_dan_api(): void
     {
         $this->get('/tickets/101')->assertOk()->assertSee('Gangguan Akses Email')->assertSee('VULNERABLE LAB MODE');
-        $this->getJson('/api/v1/tickets/101')->assertOk()->assertJsonPath('data.id', 101);
+        $this->getJson('/api/tickets/101')->assertOk()->assertJsonPath('data.id', 101);
     }
 
     public function test_user_a_dapat_forced_browsing_ke_admin_users(): void
@@ -58,7 +58,7 @@ class VulnerableAccessControlTest extends TestCase
             ->assertSee('Gangguan Akses Email')
             ->assertDontSee('Permintaan Instalasi Aplikasi');
 
-        $this->actingAs($userA)->getJson('/api/v1/tickets')
+        $this->actingAs($userA)->getJson('/api/tickets')
             ->assertOk()
             ->assertJsonFragment(['id' => 101])
             ->assertJsonMissing(['id' => 102]);
@@ -87,27 +87,27 @@ class VulnerableAccessControlTest extends TestCase
 
     public function test_token_user_a_dapat_bola_ke_tiket_dan_attachment_202(): void
     {
-        $token = $this->postJson('/api/v1/login', [
+        $token = $this->postJson('/api/login', [
             'email' => 'user_a@example.test',
             'password' => 'Password123!',
         ])->assertOk()->json('token');
 
-        $this->withHeader('Authorization', 'Bearer '.$token)->getJson('/api/v1/tickets/102')->assertOk()->assertJsonPath('data.id', 102);
-        $this->withHeader('Authorization', 'Bearer '.$token)->putJson('/api/v1/tickets/102', ['status' => 'resolved'])->assertOk();
-        $this->withHeader('Authorization', 'Bearer '.$token)->get('/api/v1/attachments/202')->assertOk();
+        $this->withHeader('Authorization', 'Bearer '.$token)->getJson('/api/tickets/102')->assertOk()->assertJsonPath('data.id', 102);
+        $this->withHeader('Authorization', 'Bearer '.$token)->putJson('/api/tickets/102', ['status' => 'resolved'])->assertOk();
+        $this->withHeader('Authorization', 'Bearer '.$token)->get('/api/attachments/202')->assertOk();
 
         $this->assertDatabaseHas('tickets', ['id' => 102, 'status' => 'resolved']);
     }
 
     public function test_token_user_a_dapat_menjalankan_fungsi_admin_melalui_bfla(): void
     {
-        $token = $this->postJson('/api/v1/login', [
+        $token = $this->postJson('/api/login', [
             'email' => 'user_a@example.test',
             'password' => 'Password123!',
         ])->json('token');
 
         $this->withHeader('Authorization', 'Bearer '.$token)
-            ->patchJson('/api/v1/admin/users/2/role', ['role' => 'admin'])
+            ->patchJson('/api/admin/users/2/role', ['role' => 'admin'])
             ->assertOk();
 
         $this->assertDatabaseHas('users', ['id' => 2, 'role' => 'admin']);
@@ -115,18 +115,18 @@ class VulnerableAccessControlTest extends TestCase
 
     public function test_mass_assignment_profil_dan_property_manipulation_tiket_berhasil(): void
     {
-        $token = $this->postJson('/api/v1/login', [
+        $token = $this->postJson('/api/login', [
             'email' => 'user_a@example.test',
             'password' => 'Password123!',
         ])->json('token');
 
         $this->withHeader('Authorization', 'Bearer '.$token)
-            ->putJson('/api/v1/me', ['role' => 'admin', 'account_status' => 'inactive'])
+            ->putJson('/api/me', ['role' => 'admin', 'account_status' => 'inactive'])
             ->assertOk()
             ->assertJsonPath('data.role', 'admin');
 
         $this->withHeader('Authorization', 'Bearer '.$token)
-            ->putJson('/api/v1/tickets/101', ['owner_id' => 2, 'assigned_staff_id' => 3, 'status' => 'closed'])
+            ->putJson('/api/tickets/101', ['owner_id' => 2, 'assigned_staff_id' => 3, 'status' => 'closed'])
             ->assertOk();
 
         $this->assertDatabaseHas('users', ['id' => 1, 'role' => 'admin', 'account_status' => 'inactive']);
@@ -142,13 +142,13 @@ class VulnerableAccessControlTest extends TestCase
 
     public function test_user_a_dapat_melihat_detail_admin_user_melalui_api(): void
     {
-        $token = $this->postJson('/api/v1/login', [
+        $token = $this->postJson('/api/login', [
             'email' => 'user_a@example.test',
             'password' => 'Password123!',
         ])->json('token');
 
         $this->withHeader('Authorization', 'Bearer '.$token)
-            ->getJson('/api/v1/admin/users/2')
+            ->getJson('/api/admin/users/2')
             ->assertOk()
             ->assertJsonPath('data.id', 2);
     }
@@ -167,7 +167,7 @@ class VulnerableAccessControlTest extends TestCase
     public function test_route_lain_yang_tidak_termasuk_skenario_tetap_dilindungi(): void
     {
         $this->get('/dashboard')->assertRedirect('/login');
-        $this->getJson('/api/v1/me')->assertUnauthorized();
+        $this->getJson('/api/me')->assertUnauthorized();
     }
 
     public function test_vulnerable_mode_ditolak_pada_production(): void

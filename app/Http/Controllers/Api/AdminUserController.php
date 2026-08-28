@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1;
+namespace App\Http\Controllers\Api;
 
 use App\Contracts\Authorization\AdminAuthorizationStrategy;
 use App\Enums\AccountStatus;

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Api\V1;
+namespace App\Http\Requests\Api;
 
 use App\Contracts\Authorization\TicketAuthorizationStrategy;
 use App\Models\Ticket;

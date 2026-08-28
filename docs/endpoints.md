@@ -24,7 +24,7 @@
 
 ## API
 
-Semua endpoint API memakai prefix `/api/v1`.
+Semua endpoint API memakai prefix `/api`.
 
 - `POST /login`
 - `POST /logout`

@@ -1,15 +1,15 @@
 <?php
 
-use App\Http\Controllers\Api\V1\AdminTicketController;
-use App\Http\Controllers\Api\V1\AdminUserController;
-use App\Http\Controllers\Api\V1\AttachmentController;
-use App\Http\Controllers\Api\V1\AuthController;
-use App\Http\Controllers\Api\V1\CommentController;
-use App\Http\Controllers\Api\V1\ProfileController;
-use App\Http\Controllers\Api\V1\TicketController;
+use App\Http\Controllers\Api\AdminTicketController;
+use App\Http\Controllers\Api\AdminUserController;
+use App\Http\Controllers\Api\AttachmentController;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CommentController;
+use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\TicketController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->name('api.')->group(function (): void {
+Route::name('api.')->group(function (): void {
     Route::post('/login', [AuthController::class, 'login'])->name('login');
 
     Route::middleware('lab.auth')->group(function (): void {

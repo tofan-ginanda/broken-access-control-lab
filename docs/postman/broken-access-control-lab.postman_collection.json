@@ -36,7 +36,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{base_url}}/api/v1/login",
+        "url": "{{base_url}}/api/login",
         "body": {
           "mode": "raw",
           "raw": "{\"email\":\"user_a@example.test\",\"password\":\"Password123!\"}"
@@ -63,7 +63,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{base_url}}/api/v1/login",
+        "url": "{{base_url}}/api/login",
         "body": {
           "mode": "raw",
           "raw": "{\"email\":\"user_b@example.test\",\"password\":\"Password123!\"}"
@@ -90,7 +90,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{base_url}}/api/v1/login",
+        "url": "{{base_url}}/api/login",
         "body": {
           "mode": "raw",
           "raw": "{\"email\":\"staff_1@example.test\",\"password\":\"Password123!\"}"
@@ -117,7 +117,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{base_url}}/api/v1/login",
+        "url": "{{base_url}}/api/login",
         "body": {
           "mode": "raw",
           "raw": "{\"email\":\"admin_1@example.test\",\"password\":\"Password123!\"}"
@@ -144,7 +144,7 @@
             "value": "Bearer {{user_a_token}}"
           }
         ],
-        "url": "{{base_url}}/api/v1/me"
+        "url": "{{base_url}}/api/me"
       }
     },
     {
@@ -157,7 +157,7 @@
             "value": "Bearer {{user_a_token}}"
           }
         ],
-        "url": "{{base_url}}/api/v1/tickets/102"
+        "url": "{{base_url}}/api/tickets/102"
       }
     },
     {
@@ -174,7 +174,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{base_url}}/api/v1/admin/users/2/role",
+        "url": "{{base_url}}/api/admin/users/2/role",
         "body": {
           "mode": "raw",
           "raw": "{\"role\":\"admin\"}"
@@ -195,7 +195,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{base_url}}/api/v1/me",
+        "url": "{{base_url}}/api/me",
         "body": {
           "mode": "raw",
           "raw": "{\"role\":\"admin\",\"account_status\":\"inactive\"}"
@@ -216,7 +216,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{base_url}}/api/v1/tickets/101",
+        "url": "{{base_url}}/api/tickets/101",
         "body": {
           "mode": "raw",
           "raw": "{\"owner_id\":2,\"assigned_staff_id\":3,\"status\":\"closed\"}"
@@ -233,7 +233,7 @@
             "value": "Bearer {{user_a_token}}"
           }
         ],
-        "url": "{{base_url}}/api/v1/profiles/2"
+        "url": "{{base_url}}/api/profiles/2"
       }
     },
     {
@@ -250,7 +250,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{base_url}}/api/v1/profiles/2",
+        "url": "{{base_url}}/api/profiles/2",
         "body": {
           "mode": "raw",
           "raw": "{\"name\": \"User B Updated\"}"
@@ -267,7 +267,7 @@
             "value": "Bearer {{user_a_token}}"
           }
         ],
-        "url": "{{base_url}}/api/v1/tickets"
+        "url": "{{base_url}}/api/tickets"
       }
     },
     {
@@ -280,7 +280,7 @@
             "value": "Bearer {{user_a_token}}"
           }
         ],
-        "url": "{{base_url}}/api/v1/tickets/101"
+        "url": "{{base_url}}/api/tickets/101"
       }
     },
     {
@@ -297,7 +297,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{base_url}}/api/v1/tickets/101",
+        "url": "{{base_url}}/api/tickets/101",
         "body": {
           "mode": "raw",
           "raw": "{\"title\": \"Judul Tiket Diperbarui\"}"
@@ -314,7 +314,7 @@
             "value": "Bearer {{user_a_token}}"
           }
         ],
-        "url": "{{base_url}}/api/v1/attachments/202"
+        "url": "{{base_url}}/api/attachments/202"
       }
     },
     {
@@ -327,7 +327,7 @@
             "value": "Bearer {{admin_1_token}}"
           }
         ],
-        "url": "{{base_url}}/api/v1/admin/users"
+        "url": "{{base_url}}/api/admin/users"
       }
     },
     {
@@ -340,7 +340,7 @@
             "value": "Bearer {{admin_1_token}}"
           }
         ],
-        "url": "{{base_url}}/api/v1/admin/users/2"
+        "url": "{{base_url}}/api/admin/users/2"
       }
     },
     {
@@ -357,7 +357,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{base_url}}/api/v1/tickets/101/assign",
+        "url": "{{base_url}}/api/tickets/101/assign",
         "body": {
           "mode": "raw",
           "raw": "{\"assigned_staff_id\": 3}"
@@ -378,7 +378,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{base_url}}/api/v1/tickets/101/status",
+        "url": "{{base_url}}/api/tickets/101/status",
         "body": {
           "mode": "raw",
           "raw": "{\"status\": \"in_progress\"}"

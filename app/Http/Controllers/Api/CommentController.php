@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1;
+namespace App\Http\Controllers\Api;
 
 use App\Contracts\Authorization\TicketAuthorizationStrategy;
 use App\Enums\UserRole;

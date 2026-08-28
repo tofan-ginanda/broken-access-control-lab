@@ -3,7 +3,7 @@ info:
   title: Sistem Helpdesk Layanan Internal API
   version: 1.0.0
 servers:
-  - url: http://localhost:8000/api/v1
+  - url: http://localhost:8000/api
 components:
   securitySchemes:
     bearerAuth:
